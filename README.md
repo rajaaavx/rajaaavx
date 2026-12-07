@@ -15,10 +15,10 @@
 
 ### 🧑‍💻 About me
 
-- ☁️ I build and secure infrastructure: Azure with Terraform, Docker & Kubernetes, segmented Cisco networks
-- 🛠️ I write networking tools in Go and Python
-- 🎯 Looking for a **Cloud** or **Cybersecurity** internship
-- 📂 Projects: see the pinned repos below or my [portfolio](https://andreastri-portofolio.vercel.app)
+- I build and secure infrastructure: Azure with Terraform, Docker & Kubernetes, segmented Cisco networks
+- I write networking tools in Go and Python
+- Looking for a **Cloud** or **Cybersecurity** internship
+- Projects: see the pinned repos below or my [portfolio](https://andreastri-portofolio.vercel.app)
 
 ### 🛠️ Tech stack
 
