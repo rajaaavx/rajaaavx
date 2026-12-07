@@ -20,6 +20,10 @@
 - Looking for a **Cloud** or **Cybersecurity** internship
 - Projects: see the pinned repos below or my [portfolio](https://andreastri-portofolio.vercel.app)
 
+### 📄 Resume
+
+**[Download my CV (PDF)](https://andreastri-portofolio.vercel.app/assets/Andreas%20Tri%20Dewa%20Putra%20-%20Internship%20CV.pdf)**: projects, experience and skills in one page.
+
 ### 🛠️ Tech stack
 
 <p align="center">
