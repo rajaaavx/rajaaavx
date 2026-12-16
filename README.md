@@ -13,6 +13,10 @@
 
 </div>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/rajaaavx/rajaaavx/output/profile-scan.svg" alt="Profile scan: ASCII portrait and live GitHub stats" width="100%" />
+</p>
+
 ### 🧑‍💻 About me
 
 - I build and secure infrastructure: Azure with Terraform, Docker & Kubernetes, segmented Cisco networks
