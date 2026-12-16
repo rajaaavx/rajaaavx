@@ -73,6 +73,7 @@ def shade(glyphs, levels):
     return "".join(out)
 
 
+SCAN_S = 9  # one slow sweep (~6.7s) then a short pause
 LIVE_KEYS = {"Repositories", "Contributions", "Active days"}
 
 
@@ -131,6 +132,17 @@ def render(stats, portrait_lines, portrait_levels, today):
     <stop offset="1" stop-color="#ccfbf1" stop-opacity="0.9"/>
   </linearGradient>
   <clipPath id="pclip"><rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="10"/></clipPath>
+  <!-- thin band that rides on the beam line; the art inside it is drawn again through a warp filter -->
+  <clipPath id="band"><rect x="{px}" y="{py - 26}" width="{pw}" height="34">
+    <animate attributeName="y" values="{py - 26};{py + ph + 34};{py + ph + 34}" keyTimes="0;0.75;1" dur="{SCAN_S}s" repeatCount="indefinite"/>
+  </rect></clipPath>
+  <filter id="warp" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.45" numOctaves="1" seed="3" result="n">
+      <animate attributeName="seed" values="3;9;17;5;12" dur="0.5s" calcMode="discrete" repeatCount="indefinite"/>
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="A"/>
+    <feColorMatrix type="matrix" values="1.3 0 0 0 .05  0 1.3 0 0 .05  0 0 1.3 0 .05  0 0 0 1 0"/>
+  </filter>
 </defs>
 <style>
   text {{ font-family: 'JetBrains Mono','Fira Code',Consolas,'Courier New',monospace; }}
@@ -161,9 +173,13 @@ def render(stats, portrait_lines, portrait_levels, today):
 <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="10" fill="#0f1720" stroke="#1f3a40"/>
 <text class="lbl" x="{px + 14}" y="{py + 20}">PORTRAIT.SCAN</text>
 <g clip-path="url(#pclip)">
-  <g class="art">{art}{glitch}</g>
+  <g id="artg" class="art">{art}{glitch}</g>
+  <g clip-path="url(#band)">
+    <rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="#0f1720"/>
+    <use href="#artg" filter="url(#warp)"/>
+  </g>
   <rect x="{px}" y="{py - 60}" width="{pw}" height="60" fill="url(#beam)">
-    <animate attributeName="y" values="{py - 60};{py + ph};{py + ph}" keyTimes="0;0.8;1" dur="3.5s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="{py - 60};{py + ph};{py + ph}" keyTimes="0;0.75;1" dur="{SCAN_S}s" repeatCount="indefinite"/>
   </rect>
 </g>
 
