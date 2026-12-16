@@ -42,3 +42,11 @@
   <img height="170" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=rajaaavx&theme=github_dark" alt="GitHub stats" />
   <img height="170" src="https://streak-stats.demolab.com?user=rajaaavx&theme=github-dark-blue&hide_border=true" alt="GitHub streak" />
 </p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rajaaavx/rajaaavx/output/pacman-contribution-graph-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/rajaaavx/rajaaavx/output/pacman-contribution-graph.svg" />
+    <img alt="Pac-Man eating my contribution graph" src="https://raw.githubusercontent.com/rajaaavx/rajaaavx/output/pacman-contribution-graph.svg" />
+  </picture>
+</p>
