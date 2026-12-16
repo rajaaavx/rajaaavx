@@ -69,6 +69,9 @@ def shade(glyphs, levels):
     return "".join(out)
 
 
+LIVE_KEYS = {"Repositories", "Contributions", "Active days"}
+
+
 def render(stats, portrait_lines, portrait_levels, today):
     W, H = 900, 470
     rows = STATIC + [
@@ -96,7 +99,7 @@ def render(stats, portrait_lines, portrait_levels, today):
         gx, gy = ax + j * fs * 0.6, ay + i * fs
         bursts.append(
             f'<g class="gl" style="animation-delay:{rnd.uniform(0, 7):.2f}s;animation-duration:{rnd.uniform(3, 7):.2f}s">'
-            f'<rect x="{gx:.1f}" y="{gy - fs * 0.85:.1f}" width="{n * fs * 0.6:.1f}" height="{fs:.1f}" fill="#0d1b1d"/>'
+            f'<rect x="{gx:.1f}" y="{gy - fs * 0.85:.1f}" width="{n * fs * 0.6:.1f}" height="{fs:.1f}" fill="#161b22"/>'
             f'<text x="{gx:.1f}" y="{gy:.1f}">{escape("".join(rnd.choice("#%@$&8B/\\|<>") for _ in range(n)))}</text></g>'
         )
     glitch = "".join(bursts)
@@ -110,7 +113,7 @@ def render(stats, portrait_lines, portrait_levels, today):
         info.append(
             f'<g class="row" style="animation-delay:{0.3 + i * 0.12:.2f}s">'
             f'<text class="k" x="{rx + 20}" y="{y:.1f}">{escape(k)}</text>'
-            f'<text class="v{" sm" if tag else ""}" x="{rx + 140}" y="{y:.1f}">{tag}{escape(v)}</text>'
+            f'<text class="v{" sm" if tag else ""}{" amb" if k in LIVE_KEYS else ""}" x="{rx + 140}" y="{y:.1f}">{tag}{escape(v)}</text>'
             + (f'<line x1="{rx + 20}" x2="{rx + rw - 20}" y1="{y + 9:.1f}" y2="{y + 9:.1f}" class="sep"/>'
                if not tag or "└" in tag else "")  # one separator under the whole stack group
             + "</g>"
@@ -124,7 +127,6 @@ def render(stats, portrait_lines, portrait_levels, today):
     <stop offset="1" stop-color="#ccfbf1" stop-opacity="0.9"/>
   </linearGradient>
   <clipPath id="pclip"><rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="10"/></clipPath>
-  <filter id="glow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>
 </defs>
 <style>
   text {{ font-family: 'JetBrains Mono','Fira Code',Consolas,'Courier New',monospace; }}
@@ -133,26 +135,26 @@ def render(stats, portrait_lines, portrait_levels, today):
   .a4 {{ fill-opacity: .66; }} .a5 {{ fill-opacity: .8; }} .a6 {{ fill: #7cf0dc; }} .a7 {{ fill: #c4fbf0; }}
   .lbl {{ font-size: 11px; fill: #5eead4; letter-spacing: 1.5px; font-weight: 700; }}
   .title {{ font-size: 12px; fill: #8b949e; }}
-  .k {{ font-size: 13px; fill: #7fbfb3; }}
+  .k {{ font-size: 13px; fill: #8b949e; }}
   .v {{ font-size: 13px; fill: #e6edf3; font-weight: 600; }}
   .sm {{ font-size: 12px; }}
-  .tag {{ fill: #4f8f84; font-weight: 400; white-space: pre; }}
-  .sep {{ stroke: #1f3d39; stroke-dasharray: 2 3; }}
-  .foot {{ font-size: 10px; fill: #4b6b66; }}
+  .tag {{ fill: #6e7681; font-weight: 400; white-space: pre; }}
+  .sep {{ stroke: #21262d; stroke-dasharray: 2 3; }}
+  .foot {{ font-size: 10px; fill: #6e7681; }}
+  .amb {{ fill: #f5b041; }}
   .row {{ animation: in .4s ease-out backwards; }} /* visible even where animations don't run */
   .live {{ animation: blink 1.2s steps(2, start) infinite; }}
   .gl {{ opacity: 0; animation: zap 5s steps(1) infinite; }}
-  .gl text {{ fill: #ccfbf1; }}
+  .gl text {{ fill: #f5b041; }}
   @keyframes in {{ from {{ opacity: 0; transform: translateX(-6px); }} to {{ opacity: 1; transform: none; }} }}
   @keyframes blink {{ to {{ visibility: hidden; }} }}
   @keyframes zap {{ 0%,90% {{ opacity: 0; }} 91% {{ opacity: 1; }} 93% {{ opacity: .3; }} 94% {{ opacity: 1; }} 96%,100% {{ opacity: 0; }} }}
 </style>
-<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="#0b1416" stroke="#2dd4bf" stroke-opacity=".55"/>
-<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="none" stroke="#2dd4bf" stroke-opacity=".25" filter="url(#glow)"/>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="#0d1117" stroke="#30363d"/>
 <circle cx="26" cy="24" r="6" fill="#ff5f57"/><circle cx="46" cy="24" r="6" fill="#febc2e"/><circle cx="66" cy="24" r="6" fill="#28c840"/>
 <text class="title" x="{W / 2}" y="28" text-anchor="middle">{USER}@github:~$ ./profile-scan --live</text>
 
-<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="10" fill="#0d1b1d" stroke="#2dd4bf" stroke-opacity=".5"/>
+<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="10" fill="#161b22" stroke="#30363d"/>
 <text class="lbl" x="{px + 14}" y="{py + 20}">PORTRAIT.SCAN</text>
 <g clip-path="url(#pclip)">
   <g class="art">{art}{glitch}</g>
@@ -161,7 +163,7 @@ def render(stats, portrait_lines, portrait_levels, today):
   </rect>
 </g>
 
-<rect x="{rx}" y="{py}" width="{rw}" height="{ph}" rx="10" fill="#0d1b1d" stroke="#2dd4bf" stroke-opacity=".5"/>
+<rect x="{rx}" y="{py}" width="{rw}" height="{ph}" rx="10" fill="#161b22" stroke="#30363d"/>
 <text class="lbl" x="{rx + 20}" y="{py + 20}">WHOAMI.LOG</text>
 <g class="live"><circle cx="{rx + rw - 56}" cy="{py + 16}" r="4" fill="#ff5f57"/><text class="lbl" x="{rx + rw - 46}" y="{py + 20}" fill="#ff7b72">LIVE</text></g>
 {"".join(info)}
@@ -174,12 +176,12 @@ def render(stats, portrait_lines, portrait_levels, today):
 STYLE = """<style>
   text { font-family: 'JetBrains Mono','Fira Code',Consolas,'Courier New',monospace; }
   .lbl { font-size: 11px; fill: #5eead4; letter-spacing: 1.5px; font-weight: 700; }
-  .muted { fill: #7fbfb3; } .dim { fill: #4f8f84; } .bright { fill: #e6edf3; } .accent { fill: #5eead4; }
+  .muted { fill: #8b949e; } .dim { fill: #6e7681; } .bright { fill: #e6edf3; } .accent { fill: #f5b041; }
 </style>"""
 
 
 def panel(w, h, label, right=""):
-    return (f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="12" fill="#0d1b1d" stroke="#2dd4bf" stroke-opacity=".5"/>'
+    return (f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="12" fill="#161b22" stroke="#30363d"/>'
             f'<text class="lbl" x="22" y="28">{label}</text>'
             + (f'<text class="dim" x="{w - 22}" y="28" font-size="11" text-anchor="end">{escape(right)}</text>' if right else ""))
 
@@ -223,7 +225,7 @@ def render_activity(daily, days=31):
     xs = [x0 + i * (x1 - x0) / (len(data) - 1) for i in range(len(data))]
     pts = [(x, y1 - c / top * (y1 - y0)) for x, c in zip(xs, counts)]
     grid = "".join(
-        f'<line x1="{x0}" x2="{x1}" y1="{y1 - k * step / top * (y1 - y0):.1f}" y2="{y1 - k * step / top * (y1 - y0):.1f}" stroke="#1f3d39" stroke-dasharray="2 4"/>'
+        f'<line x1="{x0}" x2="{x1}" y1="{y1 - k * step / top * (y1 - y0):.1f}" y2="{y1 - k * step / top * (y1 - y0):.1f}" stroke="#21262d" stroke-dasharray="2 4"/>'
         f'<text class="dim" x="{x0 - 12}" y="{y1 - k * step / top * (y1 - y0) + 4:.1f}" font-size="11" text-anchor="end">{k * step}</text>'
         for k in range(5))
     xlab = "".join(
@@ -233,7 +235,7 @@ def render_activity(daily, days=31):
     line = smooth_path(pts)
     area = f"{line}L{x1},{y1}L{x0},{y1}Z"
     peak = max(range(len(counts)), key=lambda i: counts[i])
-    dots = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{3.2 if c else 2}" fill="{"#5eead4" if c else "#1f3d39"}"/>'
+    dots = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{3.2 if c else 2}" fill="{"#5eead4" if c else "#30363d"}"/>'
                    for (x, y), c in zip(pts, counts))
     px, py = pts[peak]
     total = sum(counts)
@@ -247,7 +249,8 @@ def render_activity(daily, days=31):
 <path d="{area}" fill="url(#fill)"/>
 <path class="ln" d="{line}" pathLength="1" stroke-dasharray="1" fill="none" stroke="#5eead4" stroke-width="2.4" stroke-linejoin="round"/>
 {dots}
-<text class="bright" x="{px:.1f}" y="{py - 12:.1f}" font-size="12" font-weight="700" text-anchor="middle">{counts[peak]}</text>
+<circle cx="{px:.1f}" cy="{py:.1f}" r="5" fill="#f5b041" stroke="#0d1117" stroke-width="2"/>
+<text class="accent" x="{px:.1f}" y="{py - 12:.1f}" font-size="12" font-weight="700" text-anchor="middle">{counts[peak]}</text>
 </svg>
 """
 
