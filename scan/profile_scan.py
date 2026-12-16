@@ -142,14 +142,14 @@ def render(stats, portrait_lines, portrait_levels, today):
   .k {{ font-size: 13px; fill: #7f9c98; }}
   .v {{ font-size: 13px; fill: #e6edf3; font-weight: 600; }}
   .sm {{ font-size: 12px; }}
-  .tag {{ fill: #7c6fbf; font-weight: 400; white-space: pre; }}
+  .tag {{ fill: #4f8f84; font-weight: 400; white-space: pre; }}
   .sep {{ stroke: #16262b; stroke-dasharray: 2 3; }}
-  .foot {{ font-size: 10px; fill: #7c6fbf; }}
-  .amb {{ fill: #c4b5fd; }}
+  .foot {{ font-size: 10px; fill: #4f8f84; }}
+  .amb {{ fill: #ccfbf1; }}
   .row {{ animation: in .4s ease-out backwards; }} /* visible even where animations don't run */
   .live {{ animation: blink 1.2s steps(2, start) infinite; }}
   .gl {{ opacity: 0; animation: zap 5s steps(1) infinite; }}
-  .gl text {{ fill: #c4b5fd; }}
+  .gl text {{ fill: #ccfbf1; }}
   @keyframes in {{ from {{ opacity: 0; transform: translateX(-6px); }} to {{ opacity: 1; transform: none; }} }}
   @keyframes blink {{ to {{ visibility: hidden; }} }}
   @keyframes zap {{ 0%,90% {{ opacity: 0; }} 91% {{ opacity: 1; }} 93% {{ opacity: .3; }} 94% {{ opacity: 1; }} 96%,100% {{ opacity: 0; }} }}
@@ -180,7 +180,7 @@ def render(stats, portrait_lines, portrait_levels, today):
 STYLE = """<style>
   text { font-family: 'JetBrains Mono','Fira Code',Consolas,'Courier New',monospace; }
   .lbl { font-size: 11px; fill: #5eead4; letter-spacing: 1.5px; font-weight: 700; }
-  .muted { fill: #7f9c98; } .dim { fill: #7c6fbf; } .bright { fill: #e6edf3; } .accent { fill: #c4b5fd; }
+  .muted { fill: #7f9c98; } .dim { fill: #4f8f84; } .bright { fill: #e6edf3; } .accent { fill: #ccfbf1; }
 </style>"""
 
 
@@ -245,22 +245,41 @@ def render_activity(daily, days=14):
     line = smooth_path(pts)
     area = f"{line}L{x1},{y1}L{x0},{y1}Z"
     peak = max(range(len(counts)), key=lambda i: counts[i])
-    dots = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{4.5 if c else 3}" fill="{"#5eead4" if c else "#1f3a40"}"/>'
-                   for (x, y), c in zip(pts, counts))
+    # dots pop in left to right, in step with the line being drawn
+    dots = "".join(f'<circle class="dot" style="animation-delay:{0.1 + 2.0 * i / (len(pts) - 1):.2f}s" cx="{x:.1f}" cy="{y:.1f}" '
+                   f'r="{4.5 if c else 3}" fill="{"#5eead4" if c else "#1f3a40"}"/>'
+                   for i, ((x, y), c) in enumerate(zip(pts, counts)))
     px, py = pts[peak]
     total = sum(counts)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{total} contributions in the last {days} days">
 <title>{total} contributions in the last {days} days</title>{STYLE}
 <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#2dd4bf" stop-opacity=".3"/><stop offset="1" stop-color="#8b5cf6" stop-opacity=".05"/></linearGradient></defs>
-<style>.ln {{ animation: draw 2.2s ease-out backwards; }} @keyframes draw {{ from {{ stroke-dashoffset: 1; }} }}</style>
+  <stop offset="0" stop-color="#2dd4bf" stop-opacity=".3"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></linearGradient>
+  <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<style>
+  .ln {{ animation: draw 2.2s ease-out backwards; }}
+  .area {{ animation: fade 1.4s ease-out 1s backwards; }}
+  .dot {{ transform-box: fill-box; transform-origin: center; animation: pop .45s ease-out backwards; }}
+  .peak {{ animation: fade .5s ease-out 2.2s backwards; }}
+  .ring {{ opacity: 0; transform-box: fill-box; transform-origin: center; animation: ring 2s ease-out 2.4s infinite; }}
+  @keyframes draw {{ from {{ stroke-dashoffset: 1; }} }}
+  @keyframes fade {{ from {{ opacity: 0; }} }}
+  @keyframes pop {{ 0% {{ transform: scale(0); }} 70% {{ transform: scale(1.5); }} 100% {{ transform: scale(1); }} }}
+  @keyframes ring {{ 0% {{ transform: scale(1); opacity: .8; }} 100% {{ transform: scale(3.2); opacity: 0; }} }}
+</style>
 {panel(W, H, "ACTIVITY.LOG", f"{total} contributions · last {days} days")}
 {grid}{xlab}
-<path d="{area}" fill="url(#fill)"/>
-<path class="ln" d="{line}" pathLength="1" stroke-dasharray="1" fill="none" stroke="#5eead4" stroke-width="3" stroke-linejoin="round"/>
+<path class="area" d="{area}" fill="url(#fill)"/>
+<path id="trace" class="ln" d="{line}" pathLength="1" stroke-dasharray="1" fill="none" stroke="#5eead4" stroke-width="3" stroke-linejoin="round"/>
 {dots}
-<circle cx="{px:.1f}" cy="{py:.1f}" r="5" fill="#c4b5fd" stroke="#0b1117" stroke-width="2"/>
-<text class="accent" x="{px:.1f}" y="{py - 12:.1f}" font-size="12" font-weight="700" text-anchor="middle">{counts[peak]}</text>
+<g opacity="0">
+  <circle r="9" fill="#5eead4" filter="url(#glow)"/><circle r="3.5" fill="#ccfbf1"/>
+  <animateMotion dur="7s" begin="2.6s" repeatCount="indefinite" calcMode="linear"><mpath href="#trace"/></animateMotion>
+  <set attributeName="opacity" to="1" begin="2.6s"/>
+</g>
+<circle class="ring" cx="{px:.1f}" cy="{py:.1f}" r="5" fill="none" stroke="#5eead4" stroke-width="1.5"/>
+<g class="peak"><circle cx="{px:.1f}" cy="{py:.1f}" r="5" fill="#ccfbf1" stroke="#0b1117" stroke-width="2"/>
+<text class="accent" x="{px:.1f}" y="{py - 12:.1f}" font-size="12" font-weight="700" text-anchor="middle">{counts[peak]}</text></g>
 </svg>
 """
 
