@@ -24,6 +24,13 @@ jobs:
           github_user_name: ${{ github.repository_owner }}
           games: 'pacman'
 
+      - name: recolor Pac-Man greens to the profile teal
+        run: |
+          sed -i -e 's/#0e4429/#134e4a/gI' -e 's/#006d32/#0f766e/gI' \
+                 -e 's/#26a641/#14b8a6/gI' -e 's/#39d353/#5eead4/gI' \
+                 -e 's/#9be9a8/#99f6e4/gI' -e 's/#40c463/#2dd4bf/gI' \
+                 -e 's/#30a14e/#0d9488/gI' -e 's/#216e39/#115e59/gI' dist/pacman-contribution-graph*.svg
+
       - name: generate profile scan SVG
         run: python scan/profile_scan.py
         env:

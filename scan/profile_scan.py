@@ -15,16 +15,19 @@ STATIC = [  # facts the API can't give us
     ("Subject", "Andreas Tri Dewa Putra"),
     ("Handle", f"@{USER}"),
     ("Role", "Network Technology student @ BINUS"),
-    ("Focus", "Cloud · Cybersecurity · Networking"),
+    ("Focus", "Cloud · Cybersecurity"),
+    # stack grouped as a tree so 16 tools fit in four short rows
+    ("Stack", "Azure · Terraform · Docker · Kubernetes", "├ cloud "),
+    ("", "Wazuh · Grafana · Wireshark · Nmap", "├ secops"),
+    ("", "Go · Python · Bash · Git", "├ code  "),
+    ("", "Linux · Kali · Cisco Packet Tracer", "└ infra "),
     ("Status", "Open to cloud / security internship"),
-    ("Stack", "Go · Python · Terraform · Azure"),
 ]
 CONTACT = "andreastri-portofolio.vercel.app"
 
 QUERY = """query($login: String!) { user(login: $login) {
-  followers { totalCount }
   repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 100) {
-    totalCount nodes { stargazerCount } }
+    totalCount }
   contributionsCollection { contributionCalendar {
     totalContributions weeks { contributionDays { contributionCount } } } } } }"""
 
@@ -45,8 +48,6 @@ def fetch_stats():
     days = [d["contributionCount"] for w in cal["weeks"] for d in w["contributionDays"]]
     return {
         "repos": u["repositories"]["totalCount"],
-        "stars": sum(n["stargazerCount"] for n in u["repositories"]["nodes"]),
-        "followers": u["followers"]["totalCount"],
         "contributions": cal["totalContributions"],
         "active": sum(1 for d in days if d > 0),
     }
@@ -58,8 +59,6 @@ def render(stats, portrait_lines, today):
         ("Repositories", f"{stats['repos']}"),
         ("Contributions", f"{stats['contributions']:,} in the last year"),
         ("Active days", f"{stats['active']}"),
-        ("Stars", f"{stats['stars']}"),
-        ("Followers", f"{stats['followers']}"),
         ("Contact", CONTACT),
     ]
     # left panel: portrait
@@ -76,13 +75,16 @@ def render(stats, portrait_lines, today):
     rx, rw = 374, 502
     row_h = (ph - 56) / len(rows)
     info = []
-    for i, (k, v) in enumerate(rows):
+    for i, (k, v, *tag) in enumerate(rows):
         y = py + 50 + i * row_h
+        tag = f'<tspan class="tag">{escape(tag[0])}  </tspan>' if tag else ""
         info.append(
             f'<g class="row" style="animation-delay:{0.3 + i * 0.12:.2f}s">'
             f'<text class="k" x="{rx + 20}" y="{y:.1f}">{escape(k)}</text>'
-            f'<text class="v" x="{rx + 170}" y="{y:.1f}">{escape(v)}</text>'
-            f'<line x1="{rx + 20}" x2="{rx + rw - 20}" y1="{y + 9:.1f}" y2="{y + 9:.1f}" class="sep"/></g>'
+            f'<text class="v{" sm" if tag else ""}" x="{rx + 140}" y="{y:.1f}">{tag}{escape(v)}</text>'
+            + (f'<line x1="{rx + 20}" x2="{rx + rw - 20}" y1="{y + 9:.1f}" y2="{y + 9:.1f}" class="sep"/>'
+               if not tag or "└" in tag else "")  # one separator under the whole stack group
+            + "</g>"
         )
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Profile scan of {USER}">
 <title>Profile scan of {USER}</title>
@@ -102,6 +104,8 @@ def render(stats, portrait_lines, today):
   .title {{ font-size: 12px; fill: #8b949e; }}
   .k {{ font-size: 13px; fill: #7fbfb3; }}
   .v {{ font-size: 13px; fill: #e6edf3; font-weight: 600; }}
+  .sm {{ font-size: 12px; }}
+  .tag {{ fill: #4f8f84; font-weight: 400; white-space: pre; }}
   .sep {{ stroke: #1f3d39; stroke-dasharray: 2 3; }}
   .foot {{ font-size: 10px; fill: #4b6b66; }}
   .row {{ animation: in .4s ease-out backwards; }} /* visible even where animations don't run */
@@ -138,7 +142,7 @@ def render(stats, portrait_lines, today):
 def main():
     lines = (HERE / "portrait.txt").read_text(encoding="utf-8").splitlines()
     svg = render(fetch_stats(), lines, datetime.date.today().isoformat())
-    svg = svg.replace("·", "&#183;")  # keep the file ASCII so no viewer mis-decodes it
+    svg = svg.encode("ascii", "xmlcharrefreplace").decode()  # keep the file ASCII so no viewer mis-decodes it
     out = pathlib.Path(os.environ.get("OUT_DIR", "dist"))
     out.mkdir(parents=True, exist_ok=True)
     (out / "profile-scan.svg").write_text(svg, encoding="utf-8")
