@@ -10,10 +10,10 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rajaaavx/rajaaavx/output/about.svg" alt="About: Network Technology student at BINUS. I deploy on Azure with Terraform and Kubernetes, and watch what runs there with Wazuh and Grafana. Looking for a cloud or cybersecurity internship." width="100%" />
+  <img src="https://raw.githubusercontent.com/rajaaavx/rajaaavx/output/about.svg" alt="About: Network Technology student at BINUS. I deploy on Azure with Terraform and Kubernetes, and watch what runs there with Wazuh and Grafana. Now: my latest push. Goal: a cloud or cybersecurity internship." width="100%" />
 </p>
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rajaaavx/rajaaavx/output/activity.svg" alt="Line chart of my GitHub contributions over the last 31 days" width="100%" />
+  <img src="https://raw.githubusercontent.com/rajaaavx/rajaaavx/output/activity.svg" alt="Line chart of my GitHub contributions over the last 14 days" width="100%" />
 </p>
 
 <p align="center">
