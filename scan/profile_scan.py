@@ -30,7 +30,7 @@ QUERY = """query($login: String!) { user(login: $login) {
   repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 100) {
     totalCount }
   contributionsCollection { contributionCalendar {
-    totalContributions weeks { contributionDays { contributionCount } } } } } }"""
+    totalContributions weeks { contributionDays { date contributionCount } } } } } }"""
 
 
 def fetch_stats():
@@ -46,8 +46,10 @@ def fetch_stats():
         raise SystemExit(f"GitHub API error: {body['errors']}")
     u = body["data"]["user"]
     cal = u["contributionsCollection"]["contributionCalendar"]
-    days = [d["contributionCount"] for w in cal["weeks"] for d in w["contributionDays"]]
+    daily = [(d["date"], d["contributionCount"]) for w in cal["weeks"] for d in w["contributionDays"]]
+    days = [c for _, c in daily]
     return {
+        "daily": daily,
         "repos": u["repositories"]["totalCount"],
         "contributions": cal["totalContributions"],
         "active": sum(1 for d in days if d > 0),
@@ -169,16 +171,103 @@ def render(stats, portrait_lines, portrait_levels, today):
 """
 
 
+STYLE = """<style>
+  text { font-family: 'JetBrains Mono','Fira Code',Consolas,'Courier New',monospace; }
+  .lbl { font-size: 11px; fill: #5eead4; letter-spacing: 1.5px; font-weight: 700; }
+  .muted { fill: #7fbfb3; } .dim { fill: #4f8f84; } .bright { fill: #e6edf3; } .accent { fill: #5eead4; }
+</style>"""
+
+
+def panel(w, h, label, right=""):
+    return (f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="12" fill="#0d1b1d" stroke="#2dd4bf" stroke-opacity=".5"/>'
+            f'<text class="lbl" x="22" y="28">{label}</text>'
+            + (f'<text class="dim" x="{w - 22}" y="28" font-size="11" text-anchor="end">{escape(right)}</text>' if right else ""))
+
+
+def render_about():
+    W, H = 900, 150
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="About">
+<title>About</title>{STYLE}{panel(W, H, "ABOUT.TXT")}
+<text class="bright" x="22" y="66" font-size="20" font-weight="700">Cloud and security, from the network up.</text>
+<text class="muted" x="22" y="96" font-size="13">Network Technology student at BINUS. I deploy on Azure with Terraform and Kubernetes,</text>
+<text class="muted" x="22" y="116" font-size="13">and watch what runs there with Wazuh and Grafana.</text>
+<text class="accent" x="22" y="136" font-size="13" font-weight="700">&gt; Looking for a cloud or cybersecurity internship.</text>
+</svg>
+"""
+
+
+def smooth_path(pts):
+    """Monotone cubic through the points (Fritsch-Carlson), so the curve never dips below zero."""
+    n = len(pts)
+    d = [(pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]) for i in range(n - 1)]
+    m = [d[0]] + [0 if d[i - 1] * d[i] <= 0 else (d[i - 1] + d[i]) / 2 for i in range(1, n - 1)] + [d[-1]]
+    for i in range(n - 1):
+        if d[i] == 0:
+            m[i] = m[i + 1] = 0
+    out = [f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"]
+    for i in range(n - 1):
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        h = (x1 - x0) / 3
+        out.append(f"C{x0 + h:.1f},{y0 + m[i] * h:.1f} {x1 - h:.1f},{y1 - m[i + 1] * h:.1f} {x1:.1f},{y1:.1f}")
+    return "".join(out)
+
+
+def render_activity(daily, days=31):
+    W, H = 900, 270
+    data = daily[-days:]
+    counts = [c for _, c in data]
+    top = max(4, max(counts))
+    step = max(1, -(-top // 4))  # ceil(top / 4) so there are about four grid lines
+    top = step * 4
+    x0, x1, y0, y1 = 64, W - 30, 54, H - 50
+    xs = [x0 + i * (x1 - x0) / (len(data) - 1) for i in range(len(data))]
+    pts = [(x, y1 - c / top * (y1 - y0)) for x, c in zip(xs, counts)]
+    grid = "".join(
+        f'<line x1="{x0}" x2="{x1}" y1="{y1 - k * step / top * (y1 - y0):.1f}" y2="{y1 - k * step / top * (y1 - y0):.1f}" stroke="#1f3d39" stroke-dasharray="2 4"/>'
+        f'<text class="dim" x="{x0 - 12}" y="{y1 - k * step / top * (y1 - y0) + 4:.1f}" font-size="11" text-anchor="end">{k * step}</text>'
+        for k in range(5))
+    xlab = "".join(
+        f'<text class="dim" x="{xs[i]:.1f}" y="{y1 + 22}" font-size="11" text-anchor="middle">'
+        f'{datetime.date.fromisoformat(data[i][0]).strftime("%d %b")}</text>'
+        for i in range(0, len(data), 5))
+    line = smooth_path(pts)
+    area = f"{line}L{x1},{y1}L{x0},{y1}Z"
+    peak = max(range(len(counts)), key=lambda i: counts[i])
+    dots = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{3.2 if c else 2}" fill="{"#5eead4" if c else "#1f3d39"}"/>'
+                   for (x, y), c in zip(pts, counts))
+    px, py = pts[peak]
+    total = sum(counts)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{total} contributions in the last {days} days">
+<title>{total} contributions in the last {days} days</title>{STYLE}
+<defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#2dd4bf" stop-opacity=".28"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></linearGradient></defs>
+<style>.ln {{ animation: draw 2.2s ease-out backwards; }} @keyframes draw {{ from {{ stroke-dashoffset: 1; }} }}</style>
+{panel(W, H, "ACTIVITY.LOG", f"{total} contributions · last {days} days")}
+{grid}{xlab}
+<path d="{area}" fill="url(#fill)"/>
+<path class="ln" d="{line}" pathLength="1" stroke-dasharray="1" fill="none" stroke="#5eead4" stroke-width="2.4" stroke-linejoin="round"/>
+{dots}
+<text class="bright" x="{px:.1f}" y="{py - 12:.1f}" font-size="12" font-weight="700" text-anchor="middle">{counts[peak]}</text>
+</svg>
+"""
+
+
 def main():
     lines = (HERE / "portrait.txt").read_text(encoding="utf-8").splitlines()
     levels = (HERE / "portrait.lvl").read_text(encoding="utf-8").splitlines()
     levels += [""] * (len(lines) - len(levels))
-    svg = render(fetch_stats(), lines, levels, datetime.date.today().isoformat())
-    svg = svg.encode("ascii", "xmlcharrefreplace").decode()  # keep the file ASCII so no viewer mis-decodes it
+    stats = fetch_stats()
+    files = {
+        "profile-scan.svg": render(stats, lines, levels, datetime.date.today().isoformat()),
+        "about.svg": render_about(),
+        "activity.svg": render_activity(stats["daily"]),
+    }
     out = pathlib.Path(os.environ.get("OUT_DIR", "dist"))
     out.mkdir(parents=True, exist_ok=True)
-    (out / "profile-scan.svg").write_text(svg, encoding="utf-8")
-    print("wrote", out / "profile-scan.svg")
+    for name, svg in files.items():
+        # keep the files ASCII so no viewer mis-decodes them
+        (out / name).write_text(svg.encode("ascii", "xmlcharrefreplace").decode(), encoding="utf-8")
+        print("wrote", out / name)
 
 
 if __name__ == "__main__":

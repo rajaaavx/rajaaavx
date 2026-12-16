@@ -9,9 +9,12 @@
   <a href="https://www.instagram.com/rajaaavx"><img src="assets/btn-instagram.svg" alt="Instagram" height="36" /></a>
 </p>
 
-### About
-
-Network Technology student at BINUS University. I build and secure infrastructure: Azure with Terraform, containers on Kubernetes, and security monitoring with Wazuh and Grafana. I'm looking for a cloud or cybersecurity internship.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/rajaaavx/rajaaavx/output/about.svg" alt="About: Network Technology student at BINUS. I deploy on Azure with Terraform and Kubernetes, and watch what runs there with Wazuh and Grafana. Looking for a cloud or cybersecurity internship." width="100%" />
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/rajaaavx/rajaaavx/output/activity.svg" alt="Line chart of my GitHub contributions over the last 31 days" width="100%" />
+</p>
 
 <p align="center">
   <picture>
