@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 196" width="900" height="196" role="img" aria-label="About">
+<title>About</title><style>
+  text { font-family: 'JetBrains Mono','Fira Code',Consolas,'Courier New',monospace; }
+  .lbl { font-size: 11px; fill: #5eead4; letter-spacing: 1.5px; font-weight: 700; }
+  .muted { fill: #7f9c98; } .dim { fill: #4f8f84; } .bright { fill: #e6edf3; } .accent { fill: #ccfbf1; }
+</style><rect x="1" y="1" width="898" height="194" rx="12" fill="#0f1720" stroke="#1f3a40"/><text class="lbl" x="22" y="28">ABOUT.TXT</text>
+<text class="bright" x="22" y="66" font-size="20" font-weight="700">Cloud and security, from the network up.</text>
+<text class="muted" x="22" y="96" font-size="13">Network Technology student at BINUS. I deploy on Azure with Terraform and Kubernetes,</text>
+<text class="muted" x="22" y="116" font-size="13">and watch what runs there with Wazuh and Grafana.</text>
+<line x1="22" x2="878" y1="136" y2="136" stroke="#16262b" stroke-dasharray="2 3"/>
+<text class="muted" x="22" y="160" font-size="13">now</text><text x="90" y="160" font-size="13" fill="#5eead4">last push to SentinelOps &#183; 25 Dec</text>
+<text class="muted" x="22" y="182" font-size="13">goal</text><text class="accent" x="90" y="182" font-size="13" font-weight="700">cloud or cybersecurity internship</text>
+</svg>
